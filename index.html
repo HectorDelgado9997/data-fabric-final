@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Fabric · Tópicos Selectos de Grandes Bases de Datos II</title>
+<style>
+  :root{
+    --bg:#0b1324;
+    --panel:#121c33;
+    --panel-2:#18254a;
+    --line:#2a3a63;
+    --text:#e8eefc;
+    --muted:#9fb0d6;
+    --accent:#2dd4bf;
+    --accent-2:#60a5fa;
+    --accent-3:#f59e0b;
+    --edit:#f472b6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#050a16;color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+
+  /* Escenario 16:9 que se escala a la ventana */
+  #stage{position:absolute;top:50%;left:50%;width:1280px;height:720px;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:var(--bg);padding:64px 80px 56px;
+    display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .35s ease;
+    background-image:radial-gradient(circle at 100% 0%,rgba(45,212,191,.10),transparent 45%),
+                     radial-gradient(circle at 0% 100%,rgba(96,165,250,.08),transparent 40%)}
+  .slide.active{opacity:1;visibility:visible}
+
+  .kicker{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+  h1{font-size:60px;line-height:1.08;font-weight:700}
+  h2{font-size:40px;font-weight:700;margin-bottom:28px}
+  h3{font-size:21px;font-weight:600;margin-bottom:10px;color:var(--text)}
+  p,li{font-size:20px;line-height:1.5;color:var(--muted)}
+  ul{list-style:none}
+  ul.dots li{position:relative;padding-left:26px;margin-bottom:12px}
+  ul.dots li::before{content:"";position:absolute;left:4px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+  strong{color:var(--text)}
+  .edit{color:var(--edit);font-weight:600}
+  .grow{flex:1;min-height:0}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .compact li{font-size:18px;margin-bottom:8px}
+  .slide .grid-2.grow,.slide .grid-3.grow{margin-bottom:24px}
+  .num{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+
+  .tag{display:inline-block;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--panel-2);
+    border:1px solid var(--line);color:var(--text);margin:0 8px 10px 0}
+
+  .footer{position:absolute;left:80px;right:80px;bottom:22px;display:flex;justify-content:space-between;
+    font-size:13px;color:#6d7ea8;letter-spacing:.04em}
+
+  /* Portada */
+  .cover{justify-content:center}
+  .cover .sub{font-size:24px;color:var(--muted);margin-top:18px}
+  .cover .team{margin-top:44px;display:flex;flex-wrap:wrap;gap:10px}
+  .cover .bar{width:90px;height:5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:3px;margin:26px 0 0}
+
+  /* Agenda */
+  .agenda{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:10px}
+  .agenda div{display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  .agenda span{font-size:26px;font-weight:700;color:var(--accent);width:42px}
+  .agenda p{color:var(--text);font-size:21px}
+
+  /* Demo */
+  .shots{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:100%}
+  .shot{position:relative;border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+  .shot.big{grid-row:1 / span 2}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    border:2px dashed var(--line);border-radius:12px;color:#6d7ea8;font-size:16px;text-align:center;padding:16px}
+  .shot .ph b{color:var(--edit);font-size:15px}
+  .shot .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;font-size:15px;color:var(--text);
+    background:linear-gradient(transparent,rgba(5,10,22,.92))}
+
+  /* Video */
+  .video-wrap{display:flex;align-items:center;justify-content:center;height:100%;border:2px dashed var(--line);border-radius:16px;
+    flex-direction:column;gap:14px;color:#6d7ea8}
+  .video-wrap .icon{width:84px;height:84px;border-radius:50%;background:var(--panel-2);display:flex;align-items:center;justify-content:center}
+
+  .videos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px 22px;height:100%}
+  .vid{position:relative;display:flex;flex-direction:column;min-height:0}
+  .vid video{flex:1;min-height:0;width:100%;background:#000;border-radius:10px;border:1px solid var(--line);object-fit:contain}
+  .vid .ph{display:none}
+  .vid.missing video{display:none}
+  .vid.missing .ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:2px dashed var(--line);border-radius:10px;color:#6d7ea8;font-size:15px}
+  .vid.missing .ph b{color:var(--edit)}
+  .vid figcaption{font-size:16px;color:var(--text);margin-top:6px;font-weight:600}
+
+  /* Cierre */
+  .thanks{justify-content:center;align-items:center;text-align:center}
+  .thanks h1{font-size:72px}
+
+  /* Controles */
+  #progress{position:fixed;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s ease;z-index:10}
+  #counter{position:fixed;right:18px;bottom:12px;font-size:13px;color:#6d7ea8;z-index:10}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);top:12px;font-size:12px;color:#4b5a80;z-index:10}
+  .nav-zone{position:fixed;top:0;bottom:0;width:18%;z-index:5;cursor:pointer}
+  #prevZone{left:0} #nextZone{right:0}
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    #stage{position:static;transform:none!important;width:auto;height:auto}
+    .slide{position:relative;opacity:1;visibility:visible;width:1280px;height:720px;page-break-after:always}
+    #progress,#counter,#hint,.nav-zone{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- 1 · PORTADA -->
+  <section class="slide cover">
+    <div class="kicker">Tópicos Selectos de Grandes Bases de Datos II</div>
+    <h1>Data Fabric:<br><span class="edit">[EDITAR: subtítulo del proyecto]</span></h1>
+    <div class="bar"></div>
+    <p class="sub">Final Assignment · Equipo <span class="edit">[EDITAR: nombre/número]</span></p>
+    <div class="team">
+      <span class="tag">Héctor <span class="edit">[Apellido]</span></span>
+      <span class="tag edit">[Integrante 2]</span>
+      <span class="tag edit">[Integrante 3]</span>
+      <span class="tag edit">[Integrante 4]</span>
+    </div>
+    <div class="footer"><span>Maestría en Ciencia de Datos</span><span class="edit">[EDITAR: fecha]</span></div>
+  </section>
+
+  <!-- 2 · AGENDA -->
+  <section class="slide">
+    <div class="kicker">Contenido</div>
+    <h2>Agenda</h2>
+    <div class="agenda">
+      <div><span>01</span><p>Resumen del proyecto</p></div>
+      <div><span>02</span><p>Arquitectura Data Fabric</p></div>
+      <div><span>03</span><p>Demostración</p></div>
+      <div><span>04</span><p>Video del equipo</p></div>
+      <div><span>05</span><p>Lecciones aprendidas</p></div>
+      <div><span>06</span><p>Reflexiones y conclusiones</p></div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>02</span></div>
+  </section>
+
+  <!-- 3 · RESUMEN DEL PROYECTO -->
+  <section class="slide">
+    <div class="kicker">01 · Project overview</div>
+    <h2>¿Qué logramos?</h2>
+    <div class="grid-2 grow">
+      <div class="card">
+        <h3>Objetivo</h3>
+        <p>Construir una capa de datos unificada que conecte fuentes heterogéneas y permita
+          descubrirlas, gobernarlas y consumirlas desde un solo punto de acceso.
+          <span class="edit">[EDITAR: ajustar al objetivo real]</span></p>
+        <h3 style="margin-top:24px">Problema que resuelve</h3>
+        <p>Datos dispersos en silos, sin un catálogo común ni reglas de calidad y acceso consistentes.
+          <span class="edit">[EDITAR]</span></p>
+      </div>
+      <div class="card compact">
+        <h3>Lo que implementamos</h3>
+        <ul class="dots">
+          <li>Integración de <strong>N fuentes</strong> de datos <span class="edit">[EDITAR]</span></li>
+          <li>Pipeline de ingesta y transformación (ETL/ELT) <span class="edit">[EDITAR]</span></li>
+          <li>Catálogo de metadatos y linaje <span class="edit">[EDITAR]</span></li>
+          <li>Reglas de gobernanza, calidad y seguridad <span class="edit">[EDITAR]</span></li>
+          <li>Consumo vía dashboards / API / consultas <span class="edit">[EDITAR]</span></li>
+        </ul>
+        <h3 style="margin-top:18px">Stack</h3>
+        <div>
+          <span class="tag edit">[Herramienta 1]</span>
+          <span class="tag edit">[Herramienta 2]</span>
+          <span class="tag edit">[Herramienta 3]</span>
+          <span class="tag edit">[Herramienta 4]</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>03</span></div>
+  </section>
+
+  <!-- 4 · ARQUITECTURA -->
+  <section class="slide">
+    <div class="kicker">02 · Architecture diagram</div>
+    <h2 style="margin-bottom:18px">Arquitectura Data Fabric</h2>
+    <div class="grow">
+      <svg viewBox="0 0 1120 500" width="100%" height="100%" font-family="Segoe UI, system-ui, sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
+          </marker>
+        </defs>
+
+        <!-- Columna: Fuentes -->
+        <text x="100" y="20" text-anchor="middle" fill="#2dd4bf" font-size="14" font-weight="700" letter-spacing="2">FUENTES</text>
+        <g font-size="15" fill="#e8eefc" text-anchor="middle">
+          <rect x="10" y="38"  width="180" height="56" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="100" y="71">BD relacional</text>
+          <rect x="10" y="108" width="180" height="56" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="100" y="141">BD NoSQL</text>
+          <rect x="10" y="178" width="180" height="56" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="100" y="211">Archivos CSV / JSON</text>
+          <rect x="10" y="248" width="180" height="56" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="100" y="281">APIs externas</text>
+          <rect x="10" y="318" width="180" height="56" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="100" y="351">Almacenamiento cloud</text>
+        </g>
+
+        <!-- Columna: Integración -->
+        <text x="345" y="20" text-anchor="middle" fill="#2dd4bf" font-size="14" font-weight="700" letter-spacing="2">INTEGRACIÓN</text>
+        <rect x="255" y="38" width="180" height="336" rx="14" fill="#121c33" stroke="#2a3a63"/>
+        <g font-size="15" fill="#e8eefc" text-anchor="middle">
+          <rect x="275" y="62"  width="140" height="70" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="345" y="94">ETL / ELT</text><text x="345" y="114" font-size="12" fill="#9fb0d6">batch</text>
+          <rect x="275" y="171" width="140" height="70" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="345" y="203">Streaming</text><text x="345" y="223" font-size="12" fill="#9fb0d6">tiempo real</text>
+          <rect x="275" y="280" width="140" height="70" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="345" y="312">Virtualización</text><text x="345" y="332" font-size="12" fill="#9fb0d6">sin copiar datos</text>
+        </g>
+
+        <!-- Núcleo Data Fabric -->
+        <text x="640" y="20" text-anchor="middle" fill="#2dd4bf" font-size="14" font-weight="700" letter-spacing="2">NÚCLEO DATA FABRIC</text>
+        <rect x="500" y="38" width="280" height="336" rx="14" fill="rgba(45,212,191,.07)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <g font-size="15" fill="#e8eefc" text-anchor="middle">
+          <rect x="520" y="58"  width="240" height="64" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="640" y="86">Catálogo de metadatos</text><text x="640" y="106" font-size="12" fill="#9fb0d6">descubrimiento · linaje</text>
+          <rect x="520" y="136" width="240" height="64" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="640" y="164">Grafo de conocimiento</text><text x="640" y="184" font-size="12" fill="#9fb0d6">relaciones semánticas</text>
+          <rect x="520" y="214" width="240" height="64" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="640" y="242">Calidad de datos</text><text x="640" y="262" font-size="12" fill="#9fb0d6">validación · perfilado</text>
+          <rect x="520" y="292" width="240" height="64" rx="8" fill="#18254a" stroke="#2a3a63"/><text x="640" y="320">Gobernanza y seguridad</text><text x="640" y="340" font-size="12" fill="#9fb0d6">políticas · accesos</text>
+        </g>
+
+        <!-- Consumo -->
+        <text x="960" y="20" text-anchor="middle" fill="#2dd4bf" font-size="14" font-weight="700" letter-spacing="2">CONSUMO</text>
+        <g font-size="15" fill="#e8eefc" text-anchor="middle">
+          <rect x="860" y="48"  width="200" height="64" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="960" y="86">Dashboards BI</text>
+          <rect x="860" y="134" width="200" height="64" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="960" y="172">Analítica / ML</text>
+          <rect x="860" y="220" width="200" height="64" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="960" y="258">APIs / servicios</text>
+          <rect x="860" y="306" width="200" height="64" rx="10" fill="#121c33" stroke="#2a3a63"/><text x="960" y="344">Usuarios de negocio</text>
+        </g>
+
+        <!-- Flechas -->
+        <g stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arr)">
+          <path d="M190 66 L253 97"/><path d="M190 136 L253 200"/><path d="M190 206 L253 206"/>
+          <path d="M190 276 L253 230"/><path d="M190 346 L253 315"/>
+          <path d="M435 206 L498 206"/>
+          <path d="M780 206 L820 206 L820 80 L858 80"/>
+          <path d="M820 166 L858 166"/>
+          <path d="M820 206 L820 252 L858 252"/>
+          <path d="M820 252 L820 338 L858 338"/>
+        </g>
+
+        <!-- Capa transversal -->
+        <rect x="10" y="402" width="1050" height="62" rx="12" fill="#121c33" stroke="#f59e0b" stroke-dasharray="6 5"/>
+        <text x="535" y="428" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700" letter-spacing="2">CAPA TRANSVERSAL</text>
+        <text x="535" y="451" text-anchor="middle" fill="#e8eefc" font-size="15">Orquestación y automatización  ·  Observabilidad y monitoreo  ·  Metadatos activos (IA/ML)</text>
+      </svg>
+    </div>
+    <p style="font-size:15px;margin-top:6px"><span class="edit">[EDITAR: reemplazar los bloques genéricos con las herramientas reales del equipo]</span></p>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>04</span></div>
+  </section>
+
+  <!-- 5 · DEMOSTRACIÓN -->
+  <section class="slide">
+    <div class="kicker">03 · Demonstration</div>
+    <h2 style="margin-bottom:20px">Demostración de la solución</h2>
+    <div class="grow">
+      <div class="shots">
+        <div class="shot big">
+          <img src="img/demo1.png" alt="Captura principal de la demo" onerror="this.remove()">
+          <div class="ph"><b>[EDITAR] img/demo1.png</b>Captura principal: pipeline, catálogo o dashboard</div>
+          <div class="cap">Vista principal de la solución <span class="edit">[EDITAR]</span></div>
+        </div>
+        <div class="shot">
+          <img src="img/demo2.png" alt="Captura 2" onerror="this.remove()">
+          <div class="ph"><b>[EDITAR] img/demo2.png</b>Ej. linaje o catálogo de datos</div>
+          <div class="cap">Detalle 1 <span class="edit">[EDITAR]</span></div>
+        </div>
+        <div class="shot">
+          <img src="img/demo3.png" alt="Captura 3" onerror="this.remove()">
+          <div class="ph"><b>[EDITAR] img/demo3.png</b>Ej. consulta o resultado final</div>
+          <div class="cap">Detalle 2 <span class="edit">[EDITAR]</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>05</span></div>
+  </section>
+
+  <!-- 6 · VIDEO (pendiente) -->
+  <section class="slide">
+    <div class="kicker">04 · Video presentation</div>
+    <h2 style="margin-bottom:20px">Reflexiones del equipo</h2>
+    <!-- Cada integrante sube su video a videos/ con el nombre indicado.
+         Si el archivo aún no existe, se muestra un recuadro de "pendiente". -->
+    <div class="grow">
+      <div class="videos">
+        <figure class="vid">
+          <video controls preload="metadata" src="videos/integrante1.mp4" onerror="this.parentElement.classList.add('missing')"></video>
+          <div class="ph"><b>Pendiente</b>videos/integrante1.mp4</div>
+          <figcaption>Héctor <span class="edit">[Apellido]</span></figcaption>
+        </figure>
+        <figure class="vid">
+          <video controls preload="metadata" src="videos/integrante2.mp4" onerror="this.parentElement.classList.add('missing')"></video>
+          <div class="ph"><b>Pendiente</b>videos/integrante2.mp4</div>
+          <figcaption class="edit">[Integrante 2]</figcaption>
+        </figure>
+        <figure class="vid">
+          <video controls preload="metadata" src="videos/integrante3.mp4" onerror="this.parentElement.classList.add('missing')"></video>
+          <div class="ph"><b>Pendiente</b>videos/integrante3.mp4</div>
+          <figcaption class="edit">[Integrante 3]</figcaption>
+        </figure>
+        <figure class="vid">
+          <video controls preload="metadata" src="videos/integrante4.mp4" onerror="this.parentElement.classList.add('missing')"></video>
+          <div class="ph"><b>Pendiente</b>videos/integrante4.mp4</div>
+          <figcaption class="edit">[Integrante 4]</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>06</span></div>
+  </section>
+
+  <!-- 7 · LECCIONES APRENDIDAS -->
+  <section class="slide">
+    <div class="kicker">05 · Final remarks</div>
+    <h2>Key takeaways y lecciones aprendidas</h2>
+    <div class="grid-3 grow">
+      <div class="card">
+        <div class="num">01 · TÉCNICO</div>
+        <h3>Integrar es lo difícil</h3>
+        <p>Conectar fuentes con formatos y esquemas distintos tomó más tiempo que construir el consumo.
+          <span class="edit">[EDITAR]</span></p>
+      </div>
+      <div class="card">
+        <div class="num">02 · METADATOS</div>
+        <h3>Los metadatos son el núcleo</h3>
+        <p>Sin un catálogo y linaje claros, la tela de datos se vuelve otro silo más.
+          <span class="edit">[EDITAR]</span></p>
+      </div>
+      <div class="card">
+        <div class="num">03 · GOBERNANZA</div>
+        <h3>Gobernar desde el inicio</h3>
+        <p>Definir calidad y permisos al principio evita rehacer trabajo después.
+          <span class="edit">[EDITAR]</span></p>
+      </div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>07</span></div>
+  </section>
+
+  <!-- 8 · REFLEXIONES Y CONCLUSIONES -->
+  <section class="slide">
+    <div class="kicker">05 · Final remarks</div>
+    <h2>Reflexiones finales y conclusiones</h2>
+    <div class="grid-2 grow">
+      <div class="card">
+        <h3>Sobre la implementación</h3>
+        <ul class="dots">
+          <li>Qué funcionó bien <span class="edit">[EDITAR]</span></li>
+          <li>Qué cambiaríamos si empezáramos de nuevo <span class="edit">[EDITAR]</span></li>
+          <li>Limitaciones encontradas <span class="edit">[EDITAR]</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sobre los resultados</h3>
+        <ul class="dots">
+          <li>Resultado medible del proyecto <span class="edit">[EDITAR: ej. N fuentes integradas, tiempo de consulta]</span></li>
+          <li>Valor para el negocio <span class="edit">[EDITAR]</span></li>
+          <li>Siguientes pasos / trabajo futuro <span class="edit">[EDITAR]</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer"><span>Data Fabric · Final Assignment</span><span>08</span></div>
+  </section>
+
+  <!-- 9 · CIERRE -->
+  <section class="slide thanks">
+    <div class="kicker">Tópicos Selectos de Grandes Bases de Datos II</div>
+    <h1>¡Gracias!</h1>
+    <p class="sub" style="font-size:24px;margin-top:16px">Preguntas y comentarios</p>
+    <div class="bar" style="margin:26px auto 0;width:90px;height:5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:3px"></div>
+  </section>
+
+</div>
+
+<div class="nav-zone" id="prevZone" title="Anterior"></div>
+<div class="nav-zone" id="nextZone" title="Siguiente"></div>
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="hint">← → navegar · F pantalla completa</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let i = 0;
+
+  function fit(){
+    const s = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach((el,k)=>el.classList.toggle('active', k===i));
+    progress.style.width = ((i+1)/slides.length*100)+'%';
+    counter.textContent = (i+1)+' / '+slides.length;
+    history.replaceState(null,'','#'+(i+1));
+  }
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+    else if(e.key==='Home') show(0);
+    else if(e.key==='End') show(slides.length-1);
+    else if(e.key.toLowerCase()==='f'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+  document.getElementById('prevZone').onclick = ()=>show(i-1);
+  document.getElementById('nextZone').onclick = ()=>show(i+1);
+  let tx=null;
+  document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{ if(tx===null) return;
+    const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>50) show(i+(d<0?1:-1)); tx=null;});
+  window.addEventListener('hashchange', ()=>{const n=parseInt(location.hash.slice(1)); if(n && n-1!==i) show(n-1);});
+  setTimeout(()=>{const h=document.getElementById('hint'); h.style.transition='opacity 1s'; h.style.opacity=0;}, 4000);
+  window.addEventListener('resize', fit);
+  fit();
+  show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

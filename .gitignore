@@ -1,0 +1,11 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Videos originales sin comprimir (solo se suben los .mp4 finales)
+*.mov
+*.MOV
+*.mkv
+*.avi
+videos/originales/
