@@ -4,7 +4,7 @@
 
 ## ▶️ Ver la presentación
 
-**👉 https://USUARIO.github.io/data-fabric-final/**
+**👉 https://hectordelgado9997.github.io/data-fabric-final/**
 
 > Navegación: flechas ← → del teclado, clic en los costados o deslizar en el celular. Tecla **F** para pantalla completa.
 
