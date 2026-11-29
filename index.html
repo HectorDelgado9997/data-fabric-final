@@ -82,8 +82,9 @@
     flex-direction:column;gap:14px;color:#6d7ea8}
   .video-wrap .icon{width:84px;height:84px;border-radius:50%;background:var(--panel-2);display:flex;align-items:center;justify-content:center}
 
-  .videos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px 22px;height:100%}
+  .videos{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:22px;height:100%;align-items:center}
   .vid{position:relative;display:flex;flex-direction:column;min-height:0}
+  .vid video,.vid.missing .ph{flex:none!important;aspect-ratio:16/9;height:auto}
   .vid video{flex:1;min-height:0;width:100%;background:#000;border-radius:10px;border:1px solid var(--line);object-fit:contain}
   .vid .ph{display:none}
   .vid.missing video{display:none}
@@ -120,12 +121,7 @@
     <h1>Data Fabric:<br><span class="edit">[EDITAR: subtítulo del proyecto]</span></h1>
     <div class="bar"></div>
     <p class="sub">Final Assignment · Equipo <span class="edit">[EDITAR: nombre/número]</span></p>
-    <div class="team">
-      <span class="tag">Héctor <span class="edit">[Apellido]</span></span>
-      <span class="tag edit">[Integrante 2]</span>
-      <span class="tag edit">[Integrante 3]</span>
-      <span class="tag edit">[Integrante 4]</span>
-    </div>
+    <div class="team" id="team"></div>
     <div class="footer"><span>Maestría en Ciencia de Datos</span><span class="edit">[EDITAR: fecha]</span></div>
   </section>
 
@@ -283,28 +279,7 @@
     <!-- Cada integrante sube su video a videos/ con el nombre indicado.
          Si el archivo aún no existe, se muestra un recuadro de "pendiente". -->
     <div class="grow">
-      <div class="videos">
-        <figure class="vid">
-          <video controls preload="metadata" src="videos/integrante1.mp4" onerror="this.parentElement.classList.add('missing')"></video>
-          <div class="ph"><b>Pendiente</b>videos/integrante1.mp4</div>
-          <figcaption>Héctor <span class="edit">[Apellido]</span></figcaption>
-        </figure>
-        <figure class="vid">
-          <video controls preload="metadata" src="videos/integrante2.mp4" onerror="this.parentElement.classList.add('missing')"></video>
-          <div class="ph"><b>Pendiente</b>videos/integrante2.mp4</div>
-          <figcaption class="edit">[Integrante 2]</figcaption>
-        </figure>
-        <figure class="vid">
-          <video controls preload="metadata" src="videos/integrante3.mp4" onerror="this.parentElement.classList.add('missing')"></video>
-          <div class="ph"><b>Pendiente</b>videos/integrante3.mp4</div>
-          <figcaption class="edit">[Integrante 3]</figcaption>
-        </figure>
-        <figure class="vid">
-          <video controls preload="metadata" src="videos/integrante4.mp4" onerror="this.parentElement.classList.add('missing')"></video>
-          <div class="ph"><b>Pendiente</b>videos/integrante4.mp4</div>
-          <figcaption class="edit">[Integrante 4]</figcaption>
-        </figure>
-      </div>
+      <div class="videos" id="videos"></div>
     </div>
     <div class="footer"><span>Data Fabric · Final Assignment</span><span>06</span></div>
   </section>
@@ -378,6 +353,29 @@
 <div id="hint">← → navegar · F pantalla completa</div>
 
 <script>
+  /* =====================================================
+     EQUIPO: edita SOLO esta lista.
+     El orden define el video de cada quien:
+     1º → videos/integrante1.mp4, 2º → integrante2.mp4, etc.
+     ===================================================== */
+  const EQUIPO = [
+    "Hector Manuel Delgado Zambrano",
+    "Cecilia Gonzalez Casillas",
+    "Daniel Armando Herrera Bojorquez",
+  ];
+
+  document.getElementById('team').innerHTML =
+    EQUIPO.map(n => `<span class="tag">${n}</span>`).join('');
+  const vids = document.getElementById('videos');
+  vids.style.setProperty('--n', EQUIPO.length);
+  vids.innerHTML = EQUIPO.map((n,k) => `
+    <figure class="vid">
+      <video controls preload="metadata" src="videos/integrante${k+1}.mp4"
+             onerror="this.parentElement.classList.add('missing')"></video>
+      <div class="ph"><b>Pendiente</b>videos/integrante${k+1}.mp4</div>
+      <figcaption>${n}</figcaption>
+    </figure>`).join('');
+
   const stage = document.getElementById('stage');
   const slides = [...document.querySelectorAll('.slide')];
   const progress = document.getElementById('progress');

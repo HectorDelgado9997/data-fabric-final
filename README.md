@@ -14,10 +14,9 @@
 
 | Integrante | Video |
 |---|---|
-| Héctor [Apellido] | [videos/integrante1.mp4](videos/integrante1.mp4) |
-| [Integrante 2] | [videos/integrante2.mp4](videos/integrante2.mp4) |
-| [Integrante 3] | [videos/integrante3.mp4](videos/integrante3.mp4) |
-| [Integrante 4] | [videos/integrante4.mp4](videos/integrante4.mp4) |
+| Hector Manuel Delgado Zambrano | [videos/integrante1.mp4](videos/integrante1.mp4) |
+| Cecilia Gonzalez Casillas | [videos/integrante2.mp4](videos/integrante2.mp4) |
+| Daniel Armando Herrera Bojorquez | [videos/integrante3.mp4](videos/integrante3.mp4) |
 
 ## Contenido de la presentación
 

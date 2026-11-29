@@ -4,10 +4,9 @@ Cada integrante sube aquí su video con el nombre que le toca. La presentación 
 
 | Integrante | Nombre del archivo |
 |---|---|
-| Héctor | `integrante1.mp4` |
-| [Integrante 2] | `integrante2.mp4` |
-| [Integrante 3] | `integrante3.mp4` |
-| [Integrante 4] | `integrante4.mp4` |
+| Héctor Delgado | `integrante1.mp4` |
+| Integrante 2 | `integrante2.mp4` |
+| Integrante 3 | `integrante3.mp4` |
 
 ## Requisitos del video
 
