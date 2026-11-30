@@ -5,8 +5,8 @@ Cada integrante sube aquí su video con el nombre que le toca. La presentación 
 | Integrante | Nombre del archivo |
 |---|---|
 | Héctor Delgado | `integrante1.mp4` |
-| Integrante 2 | `integrante2.mp4` |
-| Integrante 3 | `integrante3.mp4` |
+| Cecilia Gonzalez Casillas | `integrante2.mp4` |
+| Daniel Armando Herrera Bojorquez | `integrante3.mp4` |
 
 ## Requisitos del video
 
